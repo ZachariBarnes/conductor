@@ -29,25 +29,15 @@ import { ChevronDown } from "../../components/icons/ChevronDown";
 export function Conductor() {
   const [openMenu, setOpenMenu] = useState(true);
   const [visibleSections, setVisibleSections] = useState([]);
-  const sections = useSelector((state) => state.data)
-  useEffect(() => {}, []);
-
-  const useData = ()=>{
-    if(!sections?.length){
-      const jsonData = getData().data;
-      jsonData.content.forEach(function useSections(section){
-        const dispatch = useDispatch();
-        const handleNewSection = React.useCallback(
-          function handleAddSection(value) {
-            dispatch(addSection({ section, score: value }));
-          }, [section, dispatch]
-        );
-      handleNewSection(section);
-      });
+  const sections = useSelector((state) => state.data);
+  const dispatch = useDispatch();
+  const hasSections = Boolean(sections?.length);
+  useEffect(() => {
+    if (!hasSections) {
+      getData().data.content.forEach((section) => dispatch(addSection({ section })));
     }
-  }
+  }, [dispatch, hasSections]);
 
-  useData();
   // console.log("data", data);
   // console.log("state",content)
   if(sections?.length){
