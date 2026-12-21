@@ -1,12 +1,28 @@
 import { createStore, applyMiddleware, compose } from "redux";
 import thunk from "redux-thunk";
-import { persistStore, persistReducer } from "redux-persist";
+import { persistStore, persistReducer, createMigrate } from "redux-persist";
 import storage from "redux-persist/lib/storage";
 import reducers from "./reducers";
+import questionBank from "../data/content.json";
+
+// Add the new defaults once without clearing saved notes or custom sections.
+const playwrightTitle = "Playwright & Test Automation";
+const migrations = {
+  1: (state) => {
+    const saved = state && state.data;
+    if (!Array.isArray(saved) || !saved.length || saved.some((section) => section.section === playwrightTitle)) {
+      return state;
+    }
+    const section = questionBank.data.content.find((item) => item.section === playwrightTitle);
+    return section ? { ...state, data: [...saved, section] } : state;
+  }
+};
 
 // persist config
 const persistConfig = {
   key: "app",
+  version: 1,
+  migrate: createMigrate(migrations),
   storage
 };
 
