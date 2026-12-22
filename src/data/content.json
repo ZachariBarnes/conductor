@@ -544,6 +544,110 @@
               ]
           },
           {
+              "section": "Playwright Fundamentals",
+              "visible": false,
+              "prompts": [
+                  {
+                      "prompt": "How does Playwright's auto-waiting work?",
+                      "details": "Model answer: Before acting, Playwright checks that the element is actionable. For a click, that means visible, stable, enabled and not covered by another element.\nRed flag: Relies on waitForTimeout()."
+                  },
+                  {
+                      "prompt": "What is the difference between await expect(locator).toBeVisible() and expect(await locator.isVisible()).toBe(true)?",
+                      "details": "Model answer: The first retries until the timeout. The second checks once, so it can be flaky."
+                  },
+                  {
+                      "prompt": "Which locators do you prefer, and in what order?",
+                      "details": "Model answer: User-facing ones first: getByRole, getByLabel. Use getByTestId when those don't work, and long CSS or XPath last."
+                  },
+                  {
+                      "prompt": "A locator matches three elements and you click it. What happens?",
+                      "details": "Model answer: It throws a strict mode violation. Make the locator more specific, for example with filter().\nRed flag: Reaches for .first(), which often hides the problem."
+                  },
+                  {
+                      "prompt": "What is the difference between a browser, a context and a page?",
+                      "details": "Model answer: A browser is the running instance, a context is an isolated session (cookies, storage), and a page is a tab. Each test gets a new context by default."
+                  },
+                  {
+                      "prompt": "How do you avoid logging in for every test?",
+                      "details": "Model answer: Log in once in a setup project, save storageState and reuse it. Use separate accounts if parallel tests change shared server-side data."
+                  },
+                  {
+                      "prompt": "Why use fixtures over beforeEach?",
+                      "details": "Model answer: They're reusable, composable, created only when requested, and keep setup and teardown together."
+                  },
+                  {
+                      "prompt": "How do you mock an API, and when shouldn't you?",
+                      "details": "Model answer: Use page.route() with route.fulfill(). It suits error states and third parties, but keep some tests on the real backend."
+                  },
+                  {
+                      "prompt": "A test passes locally but fails in CI. What do you do?",
+                      "details": "Model answer: Open the trace: DOM snapshots, network, console. Then compare workers, data, speed and environment. trace: 'on-first-retry' is a common setting, but it needs retries enabled."
+                  },
+                  {
+                      "prompt": "How do you speed up a 40-minute suite?",
+                      "details": "Model answer: Add workers, shard across machines, set up data through the API, and cut redundant E2E tests. Tests must be independent first."
+                  },
+                  {
+                      "prompt": "Live exercise (10 minutes): find the problems in this test.",
+                      "details": "Show the candidate:\ntest('save', async ({ page }) => {\n  await page.goto('/profile');\n  page.click('.btn-primary');\n  await page.waitForTimeout(3000);\n  expect(await page.isVisible('.toast')).toBe(true);\n});\nShould catch: The missing await on the click, the hard wait, the brittle selectors and the non-retrying assertion.\nStrong: Also asks whether the data was actually saved.\nBetter version:\nawait page.getByRole('button', { name: 'Save' }).click();\nawait expect(page.getByText('Profile saved')).toBeVisible();"
+                  }
+              ]
+          },
+          {
+              "section": "QA Fundamentals",
+              "visible": false,
+              "prompts": [
+                  {
+                      "prompt": "What is the difference between severity and priority? Give an example where they differ.",
+                      "details": "Model answer: Severity is impact; priority is fix urgency. A typo in the homepage logo is low severity, high priority."
+                  },
+                  {
+                      "prompt": "What is the difference between smoke, sanity and regression testing?",
+                      "details": "Model answer: Smoke: is the build stable enough to test? Sanity: a narrow check of a specific change. Regression: did existing behavior break?"
+                  },
+                  {
+                      "prompt": "A field accepts 18-65. What do you test?",
+                      "details": "Model answer: Boundaries: 17, 18, 65, 66. Then one mid-range value, blank, text, decimals and negatives.\nListen for: Boundary value analysis and equivalence partitioning."
+                  },
+                  {
+                      "prompt": "How do you test a POST endpoint beyond a 200/201?",
+                      "details": "Model answer: Schema, persisted data, invalid or missing fields (4xx), auth, duplicates/idempotency and error messages."
+                  },
+                  {
+                      "prompt": "What is the difference between a 401 and a 403?",
+                      "details": "Model answer: 401: not authenticated. 403: authenticated, but not permitted."
+                  },
+                  {
+                      "prompt": "Write SQL to find duplicate emails.",
+                      "details": "Model answer: SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;"
+                  },
+                  {
+                      "prompt": "What would you not automate?",
+                      "details": "Model answer: One-off tests, unstable UI, exploratory and subjective UX checks.\nRed flag: \"Automate everything.\""
+                  },
+                  {
+                      "prompt": "A test fails intermittently. What do you do?",
+                      "details": "Model answer: Find the root cause: timing, shared data, test order or environment. Use condition-based waits, not sleeps. Quarantine it visibly.\nRed flag: Just adding retries."
+                  },
+                  {
+                      "prompt": "What is the test pyramid?",
+                      "details": "Model answer: Many unit tests, fewer integration, fewest end-to-end, because higher-level tests are slower and more brittle."
+                  },
+                  {
+                      "prompt": "A developer says \"works on my machine.\" Now what?",
+                      "details": "Model answer: Compare environment, data and build version. Provide repro steps and logs, then pair up. Not combative.\nNo single correct answer."
+                  },
+                  {
+                      "prompt": "Release is tomorrow and you have half the time you need. What do you do?",
+                      "details": "Model answer: Test by risk: critical paths, changed code, past defect areas. State what's untested and let stakeholders decide.\nNo single correct answer."
+                  },
+                  {
+                      "prompt": "Tell me about a bug you missed in production.",
+                      "details": "Model answer: Owns it, explains why it escaped, and names the process change that followed.\nRed flag: \"Never happened\" or blaming others."
+                  }
+              ]
+          },
+          {
               "section": "Testing",
               "visible": false,
               "prompts":
