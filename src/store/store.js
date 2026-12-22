@@ -6,22 +6,25 @@ import reducers from "./reducers";
 import questionBank from "../data/content.json";
 
 // Add the new defaults once without clearing saved notes or custom sections.
-const playwrightTitle = "Playwright & Test Automation";
-const migrations = {
-  1: (state) => {
-    const saved = state && state.data;
-    if (!Array.isArray(saved) || !saved.length || saved.some((section) => section.section === playwrightTitle)) {
-      return state;
-    }
-    const section = questionBank.data.content.find((item) => item.section === playwrightTitle);
-    return section ? { ...state, data: [...saved, section] } : state;
+const addSections = (titles) => (state) => {
+  const saved = state && state.data;
+  if (!Array.isArray(saved) || !saved.length) {
+    return state;
   }
+  const missing = questionBank.data.content.filter(
+    (item) => titles.includes(item.section) && !saved.some((section) => section.section === item.section)
+  );
+  return missing.length ? { ...state, data: [...saved, ...missing] } : state;
+};
+const migrations = {
+  1: addSections(["Playwright & Test Automation"]),
+  2: addSections(["Playwright Fundamentals", "QA Fundamentals"])
 };
 
 // persist config
 const persistConfig = {
   key: "app",
-  version: 1,
+  version: 2,
   migrate: createMigrate(migrations),
   storage
 };
